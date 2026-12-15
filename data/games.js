@@ -92,8 +92,8 @@ const GAMES = [
     route: '/le10000',
     file: 'le10000.html',
     title: 'Le 10 000',
-    description: 'Lancez les dés, mettez vos points à l’abri et soyez le premier à atteindre l’objectif.',
-    facts: (ctx) => ['5 dés', `objectif ${ctx.le10000Target.toLocaleString('fr-FR')} points`],
+    description: 'Secouez le gobelet, lancez cinq dés en 3D, gardez ceux qui marquent et atteignez l’objectif pile.',
+    facts: (ctx) => ['Dés en 3D', `objectif ${ctx.le10000Target.toLocaleString('fr-FR')} points`],
     icon: [
       ['rect', { x: 5, y: 5, width: 22, height: 22, rx: 5 }],
       ['circle', { cx: 11, cy: 11, r: 1.2 }],

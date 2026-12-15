@@ -1,1051 +1,310 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Le 10 000 - Jeu de Dés Multijoueur</title>
-    <script src="/socket.io/socket.io.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            text-align: center;
-            position: relative;
-        }
-
-        .header h1 {
-            margin-bottom: 10px;
-            font-size: 2em;
-        }
-
-        .back-button {
-            position: absolute;
-            left: 20px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: rgba(255,255,255,0.2);
-            color: white;
-            border: none;
-            padding: 8px 15px;
-            border-radius: 20px;
-            cursor: pointer;
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        .back-button:hover {
-            background: rgba(255,255,255,0.3);
-        }
-
-        .main-content {
-            display: grid;
-            grid-template-columns: 1fr 350px;
-            gap: 0;
-            min-height: 700px;
-        }
-
-        .game-area {
-            padding: 20px;
-            position: relative;
-        }
-
-        .sidebar {
-            background: #f8f9fa;
-            border-left: 1px solid #e9ecef;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .join-section {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .join-section input {
-            padding: 10px;
-            border: 2px solid #ddd;
-            border-radius: 5px;
-            margin: 5px;
-            font-size: 16px;
-            width: 200px;
-        }
-
-        .btn {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            margin: 5px;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(250, 112, 154, 0.3);
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(250, 112, 154, 0.4);
-        }
-
-        .btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-        .btn-success {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
-        }
-
-        .btn-danger {
-            background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%);
-            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
-        }
-
-        .host-controls {
-            background: #e3f2fd;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-        }
-
-        .host-controls h3 {
-            color: #1976d2;
-            margin-bottom: 15px;
-        }
-
-        .settings-group {
-            margin: 15px 0;
-        }
-
-        .settings-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-
-        .settings-group select,
-        .settings-group input {
-            width: 100%;
-            padding: 8px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-
-        .game-board {
-            background: #f8f9fa;
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 20px;
-            text-align: center;
-            position: relative;
-        }
-
-        .current-player {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .current-player h3 {
-            margin-bottom: 5px;
-            font-size: 1.2em;
-        }
-
-        .timer {
-            background: #ff6b6b;
-            color: white;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: bold;
-            display: inline-block;
-            margin-top: 10px;
-            font-size: 18px;
-            min-width: 60px;
-        }
-
-        .timer.warning {
-            background: #ffa500;
-            animation: pulse 1s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-
-        .dice-container {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin: 20px 0;
-            flex-wrap: wrap;
-        }
-
-        .dice {
-            width: 60px;
-            height: 60px;
-            background: white;
-            border: 3px solid #333;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            font-weight: bold;
-            color: #333;
-            position: relative;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-        }
-
-        .dice.rolling {
-            animation: rollAnimation 1s ease-in-out;
-        }
-
-        .dice.scoring {
-            background: #d4edda;
-            border-color: #28a745;
-            color: #155724;
-            transform: scale(1.1);
-        }
-
-        @keyframes rollAnimation {
-            0% { transform: rotate(0deg) scale(1); }
-            25% { transform: rotate(90deg) scale(1.2); }
-            50% { transform: rotate(180deg) scale(1.1); }
-            75% { transform: rotate(270deg) scale(1.2); }
-            100% { transform: rotate(360deg) scale(1); }
-        }
-
-        .dice-value {
-            position: relative;
-        }
-
-        .dice[data-value="1"] .dice-value::before { content: "⚀"; }
-        .dice[data-value="2"] .dice-value::before { content: "⚁"; }
-        .dice[data-value="3"] .dice-value::before { content: "⚂"; }
-        .dice[data-value="4"] .dice-value::before { content: "⚃"; }
-        .dice[data-value="5"] .dice-value::before { content: "⚄"; }
-        .dice[data-value="6"] .dice-value::before { content: "⚅"; }
-
-        .score-display {
-            background: white;
-            border-radius: 10px;
-            padding: 15px;
-            margin: 15px 0;
-            text-align: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-
-        .score-label {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 5px;
-        }
-
-        .score-value {
-            font-size: 28px;
-            font-weight: bold;
-            color: #fa709a;
-        }
-
-        .turn-score {
-            color: #4facfe;
-        }
-
-        .total-score {
-            color: #28a745;
-        }
-
-        .actions {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin: 20px 0;
-            flex-wrap: wrap;
-        }
-
-        .score-breakdown {
-            background: #fff3cd;
-            border: 1px solid #ffeaa7;
-            border-radius: 8px;
-            padding: 10px;
-            margin: 10px 0;
-            font-size: 14px;
-            text-align: center;
-        }
-
-        .players-section {
-            padding: 15px;
-            flex-grow: 1;
-        }
-
-        .players-section h3 {
-            margin-bottom: 10px;
-            color: #333;
-        }
-
-        .player {
-            background: white;
-            padding: 12px;
-            margin: 8px 0;
-            border-radius: 8px;
-            border-left: 4px solid #fa709a;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: all 0.3s ease;
-        }
-
-        .player.host {
-            border-left-color: #ffc107;
-        }
-
-        .player.current {
-            background: #e3f2fd;
-            border-left-color: #2196f3;
-            transform: scale(1.02);
-        }
-
-        .player-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .player-name {
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .player-status {
-            font-size: 12px;
-            color: #666;
-        }
-
-        .player-score {
-            font-weight: bold;
-            color: #fa709a;
-            font-size: 16px;
-        }
-
-        .crosses {
-            display: flex;
-            gap: 2px;
-            margin-top: 2px;
-        }
-
-        .cross {
-            width: 12px;
-            height: 12px;
-            background: #ff6b6b;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 8px;
-            font-weight: bold;
-        }
-
-        .rules-section {
-            background: #e8f4fd;
-            padding: 20px;
-            border-radius: 10px;
-            margin: 20px 0;
-        }
-
-        .rules-section h3 {
-            color: #1976d2;
-            margin-bottom: 15px;
-        }
-
-        .rules-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
-
-        .rule-item {
-            background: white;
-            padding: 10px;
-            border-radius: 8px;
-            border-left: 4px solid #1976d2;
-        }
-
-        .rule-title {
-            font-weight: bold;
-            margin-bottom: 5px;
-            color: #1976d2;
-        }
-
-        .rule-description {
-            font-size: 12px;
-            color: #666;
-        }
-
-        .chat-section {
-            border-top: 1px solid #e9ecef;
-            padding: 15px;
-            height: 200px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .chat-messages {
-            flex-grow: 1;
-            overflow-y: auto;
-            background: white;
-            border: 1px solid #e9ecef;
-            border-radius: 5px;
-            padding: 10px;
-            margin-bottom: 10px;
-            max-height: 120px;
-        }
-
-        .chat-message {
-            margin: 5px 0;
-            padding: 5px;
-            border-radius: 3px;
-            background: #f8f9fa;
-            font-size: 12px;
-        }
-
-        .chat-input {
-            display: flex;
-            gap: 5px;
-        }
-
-        .chat-input input {
-            flex-grow: 1;
-            padding: 5px;
-            border: 1px solid #ddd;
-            border-radius: 3px;
-            font-size: 12px;
-        }
-
-        .status {
-            text-align: center;
-            padding: 10px;
-            margin: 10px 0;
-            border-radius: 5px;
-            font-weight: bold;
-        }
-
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-
-        .status.info {
-            background: #d1ecf1;
-            color: #0c5460;
-            border: 1px solid #bee5eb;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .fade-in {
-            animation: fadeIn 0.5s ease-in;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .final-results {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-            color: white;
-            padding: 30px;
-            border-radius: 15px;
-            text-align: center;
-            margin: 20px 0;
-        }
-
-        .final-results h2 {
-            margin-bottom: 20px;
-            font-size: 2em;
-        }
-
-        .winner-display {
-            background: rgba(255,255,255,0.2);
-            padding: 20px;
-            border-radius: 10px;
-            margin: 20px 0;
-        }
-
-        .winner-name {
-            font-size: 1.5em;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-
-        .winner-score {
-            font-size: 2em;
-            font-weight: bold;
-        }
-
-        @media (max-width: 768px) {
-            .main-content {
-                grid-template-columns: 1fr;
-            }
-            
-            .sidebar {
-                border-left: none;
-                border-top: 1px solid #e9ecef;
-            }
-            
-            .dice-container {
-                gap: 10px;
-            }
-            
-            .dice {
-                width: 50px;
-                height: 50px;
-                font-size: 20px;
-            }
-            
-            .actions {
-                flex-direction: column;
-                align-items: center;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le 10 000 · Dés en 3D</title>
+<meta name="description" content="Le 10 000 en ligne : secouez le gobelet, lancez cinq dés en 3D sur le tapis, gardez ceux qui marquent et soyez le premier à atteindre l’objectif pile.">
+<link rel="preload" href="/assets/fonts/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/nunito-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Lilita One";font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/lilita-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;font-display:swap;src:url(/assets/fonts/nunito-latin-variable.woff2) format("woff2")}
+:root{color-scheme:dark;--ink:#f6ead3;--mute:#c8b597;--card:rgba(30,17,16,.74);--line:rgba(246,234,211,.14);--gold:#f2c14e;--coral:#ef7a5d;--mint:#86cfb0;--danger:#ff8a72}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1b1013;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
+#c.roll{cursor:grab}#c.grab{cursor:grabbing}#c.pick{cursor:pointer}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(10,4,6,.55) 100%)}
+.hud{position:fixed;inset:0;pointer-events:none;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(12px,2.2vw,24px);padding-bottom:max(clamp(12px,2.2vw,24px),env(safe-area-inset-bottom));gap:12px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font:400 clamp(30px,4.2vw,48px)/1.05 "Lilita One",sans-serif;margin:0;color:var(--ink);text-shadow:0 3px 0 #5a2418,0 8px 24px rgba(0,0,0,.5)}
+.brand p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.brand nav{display:flex;gap:8px;margin-top:10px;pointer-events:auto;flex-wrap:wrap}
+.pillbtn{font:800 13px Nunito,sans-serif;color:var(--ink);background:rgba(20,10,10,.55);border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.pillbtn:hover{background:rgba(246,234,211,.12)}
+.card{pointer-events:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+
+/* tableau des scores */
+.board{padding:12px 14px 12px;width:min(300px,46vw);pointer-events:none;transition:opacity .3s}
+.board.ghost{opacity:.22}
+.bh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mute);margin-bottom:6px}
+.bh b{font:400 18px "Lilita One",sans-serif;color:var(--gold);font-weight:400}
+.prow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;padding:7px 8px;border-radius:12px;position:relative}
+.prow+.prow{margin-top:2px}
+.prow.cur{background:rgba(242,193,78,.12);box-shadow:inset 3px 0 0 var(--gold)}
+.prow.off{opacity:.5}
+.sw{width:18px;height:18px;border-radius:5px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.pname{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pname small{font-weight:600;color:var(--mute);font-size:12px;margin-left:4px}
+.pscore{font:400 20px "Lilita One",sans-serif;color:var(--ink);text-align:right;transition:color .3s}
+.prow.cur .pscore{color:var(--gold)}
+.pmeta{grid-column:2/4;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}
+.bar{flex:1;height:5px;border-radius:99px;background:rgba(246,234,211,.12);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--coral),var(--gold));transition:width .6s cubic-bezier(.2,1,.3,1)}
+.x{display:inline-flex;gap:2px}.x span{width:13px;height:13px;border-radius:4px;border:1.5px solid rgba(246,234,211,.25);display:grid;place-items:center;font-size:10px;line-height:1;font-weight:800}
+.x span.on{background:var(--coral);border-color:var(--coral);color:#2a120c}
+.tagline{font-size:11px;font-weight:800;color:#2a1d1a;background:var(--mint);border-radius:5px;padding:0 5px}
+.feed{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;display:grid;gap:3px;font-size:13px;color:var(--mute)}
+.feed:empty{display:none}
+.feed div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed b{color:var(--ink)}
+
+/* bas de l'écran */
+.bottom{display:grid;justify-items:center;gap:10px}
+.hint{font-weight:800;font-size:15px;color:var(--ink);background:rgba(20,10,10,.58);padding:8px 16px;border-radius:999px;text-align:center;transition:opacity .4s;display:flex;align-items:center;gap:12px;max-width:min(680px,94vw)}
+.hint.off{opacity:0}
+.hint.warn{color:var(--danger)}
+.meter{display:none;width:130px;height:9px;border-radius:99px;background:rgba(246,234,211,.16);overflow:hidden;flex:none}
+.meter i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--coral),var(--gold))}
+.hint.metered .meter{display:block}
+.hint.full{color:var(--gold)}
+.hint.full .meter i{box-shadow:0 0 14px var(--gold)}
+.panel{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;padding:10px 14px;max-width:min(920px,96vw)}
+.who{display:flex;align-items:center;gap:10px}
+.who .sw{width:26px;height:26px;border-radius:8px}
+.who b{display:block;font:400 19px/1.1 "Lilita One",sans-serif;font-weight:400}
+.who small{color:var(--mute);font-size:13px}
+.timer{width:44px;height:44px;position:relative;flex:none}
+.timer svg{width:44px;height:44px;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:4}
+.timer .bg{stroke:rgba(246,234,211,.14)}
+.timer .fg{stroke:var(--gold);stroke-linecap:round;transition:stroke .3s}
+.timer.low .fg{stroke:var(--coral)}
+.timer span{position:absolute;inset:0;display:grid;place-items:center;font:400 15px "Lilita One",sans-serif}
+.tscore{text-align:center;min-width:92px}
+.tscore small{display:block;font-size:12px;color:var(--mute)}
+.tscore b{font:400 34px/1 "Lilita One",sans-serif;color:var(--gold);text-shadow:0 3px 0 #7a4b10;font-weight:400}
+.tscore.pop b{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+.groups{display:flex;flex-wrap:wrap;gap:6px;max-width:240px}
+.group{display:flex;gap:3px;background:rgba(246,234,211,.07);border-radius:9px;padding:4px 5px;align-items:center}
+.group em{font-style:normal;font-size:12px;color:var(--mute);margin-left:3px;font-weight:800}
+.chip{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--ink);color:#2a1d1a;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.selinfo{font-size:14px;color:var(--mute);text-align:center;max-width:220px}
+.selinfo b{color:var(--gold);font:400 20px "Lilita One",sans-serif;font-weight:400}
+.selinfo.bad b{color:var(--danger)}
+.acts{display:flex;gap:8px;align-items:center}
+.btn{height:44px;padding:0 18px;border-radius:12px;font-weight:800;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);white-space:nowrap}
+.btn.gold{background:var(--gold);color:#2a1d0c}
+.btn.coral{background:var(--coral);color:#2a120c}
+.btn.ghost{background:rgba(246,234,211,.1);color:var(--ink);box-shadow:none}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:default}
+.icon{width:44px;height:44px;border-radius:12px;background:rgba(246,234,211,.1);display:grid;place-items:center;position:relative}
+.icon:hover{background:rgba(246,234,211,.18)}
+.icon svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--coral);color:#2a120c;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.keys{display:none}
+@media(hover:hover) and (pointer:fine){.keys{display:block;font-size:13px;opacity:.75;margin-top:6px!important}}
+kbd{font:800 12px Nunito,sans-serif;background:rgba(246,234,211,.12);border-radius:5px;padding:1px 6px}
+
+/* étiquettes des dés */
+#labels{position:fixed;inset:0;pointer-events:none}
+.lbl{position:absolute;left:0;top:0;font:400 22px/1 "Lilita One",sans-serif;color:#2a1d1a;background:var(--ink);border-radius:10px;padding:6px 9px 5px;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.4);opacity:0;transition:opacity .25s,background .2s;will-change:transform}
+.lbl.on{opacity:1}
+.lbl.on.fresh{animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+.lbl.sel{background:var(--gold);box-shadow:0 4px 0 #7a4b10,0 8px 18px rgba(0,0,0,.4)}
+.lbl.dead{background:rgba(246,234,211,.35);color:rgba(42,29,26,.8);font-size:18px}
+.lbl.farkle{background:var(--coral);box-shadow:0 4px 0 #7a2a18,0 8px 18px rgba(0,0,0,.4)}
+@keyframes pop{from{scale:.3}to{scale:1}}
+
+/* annonces */
+#toasts{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);pointer-events:none;display:grid;justify-items:center;gap:6px;z-index:5}
+.toast{font:400 clamp(30px,5vw,58px)/1.05 "Lilita One",sans-serif;color:var(--gold);text-shadow:0 4px 0 #7a4b10,0 12px 30px rgba(0,0,0,.6);text-align:center;animation:toast 2.4s cubic-bezier(.2,1.4,.4,1) forwards}
+.toast.bad{color:var(--coral);text-shadow:0 4px 0 #6a2010,0 12px 30px rgba(0,0,0,.6)}
+.toast small{display:block;font:800 16px Nunito,sans-serif;color:var(--ink);text-shadow:0 2px 8px rgba(0,0,0,.8);margin-top:6px}
+@keyframes toast{0%{opacity:0;scale:.4}12%{opacity:1;scale:1.06}20%{scale:1}80%{opacity:1}100%{opacity:0;translate:0 -18px}}
+
+/* chat */
+.chat{position:fixed;left:clamp(12px,2.2vw,24px);bottom:130px;width:min(300px,86vw);padding:10px 12px;display:grid;gap:8px;z-index:4}
+.chat header{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+.msgs{max-height:180px;overflow-y:auto;display:grid;gap:4px;font-size:14px;align-content:start;scrollbar-width:thin}
+.msgs:empty::before{content:"Pas encore de message";color:var(--mute);font-size:13px}
+.msgs div b{font-weight:800;margin-right:4px}
+.chat form{display:flex;gap:6px}
+input,select{font:inherit;color:var(--ink);background:rgba(246,234,211,.08);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+select option{background:#2a1a17;color:var(--ink)}
+.chat input{padding:6px 10px}
+
+/* salon, fin de partie, règles */
+.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:16px;z-index:6;pointer-events:none;background:radial-gradient(80% 70% at 50% 50%,rgba(15,6,8,.25),rgba(15,6,8,.6))}
+.overlay .card{pointer-events:auto;width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:22px 22px 20px}
+.overlay h2{font:400 34px/1.05 "Lilita One",sans-serif;margin:0 0 4px;font-weight:400}
+.overlay p{margin:0 0 14px;color:var(--mute)}
+.field{display:grid;gap:6px;margin:12px 0}
+.field>span{font-size:13px;color:var(--mute);font-weight:800}
+.swatches{display:flex;gap:8px}
+.swb{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;border:2px solid transparent;background:rgba(246,234,211,.06)}
+.swb i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.swb i b{width:7px;height:7px;border-radius:50%}
+.swb[aria-pressed=true]{border-color:var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.row .btn{flex:1}
+.plist{display:grid;gap:6px;margin:8px 0 4px}
+.plist div{display:flex;align-items:center;gap:10px;background:rgba(246,234,211,.06);border-radius:10px;padding:7px 10px;font-weight:800}
+.plist small{color:var(--mute);font-weight:600;margin-left:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grid2 .field{margin:6px 0}
+.rank{display:grid;gap:6px;margin:12px 0}
+.rank div{display:flex;align-items:center;gap:10px;background:rgba(246,234,211,.06);border-radius:10px;padding:8px 12px;font-weight:800}
+.rank div:first-child{background:rgba(242,193,78,.16)}
+.rank b{margin-left:auto;font:400 20px "Lilita One",sans-serif;font-weight:400}
+.big{font:400 clamp(44px,8vw,72px)/1 "Lilita One",sans-serif;color:var(--gold);text-shadow:0 4px 0 #7a4b10;margin:8px 0}
+.rules table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
+.rules td{padding:5px 4px;border-bottom:1px solid var(--line)}
+.rules td:last-child{text-align:right;font-weight:800;color:var(--gold)}
+.rules ul{margin:0 0 10px;padding-left:18px;color:var(--ink);font-size:14px;display:grid;gap:4px}
+.err{color:var(--danger);font-weight:800;font-size:14px;min-height:1em;margin-top:8px}
+.banner{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:7;background:var(--coral);color:#2a120c;font-weight:800;border-radius:999px;padding:6px 14px;font-size:14px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#1b1013;font:400 26px "Lilita One",sans-serif;color:var(--mute);transition:opacity .6s;text-align:center;padding:20px;z-index:10}
+#loading.done{opacity:0;pointer-events:none}
+
+@media(max-width:760px){
+  .board{width:min(230px,52vw);padding:8px 10px}
+  .prow{padding:5px 6px;gap:2px 8px}.pscore{font-size:17px}.pname{font-size:14px}
+  .feed,.brand p.sub,.keys{display:none}
+  .panel{gap:8px 12px;padding:8px 10px}
+  .tscore b{font-size:28px}
+  .groups{max-width:180px}
+  .hint{font-size:13px}
+  .chat{bottom:auto;top:auto}
+  .grid2{grid-template-columns:1fr}
+}
+@media(max-width:760px){.chat.closed{display:none}}
+@media(max-width:520px){
+  .acts{width:100%}
+  .acts .btn{flex:1;padding:0 8px;font-size:14px}
+  .icon{width:40px;flex:none}
+  .groups{display:none}
+  .chat{left:12px;right:12px;width:auto;bottom:150px}
+}
+@media(prefers-reduced-motion:reduce){.lbl.on.fresh,.tscore.pop b{animation:none}.toast{animation-duration:3s}}
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <a href="/" class="back-button">← Accueil</a>
-            <h1>🎲 Le 10 000</h1>
-            <p>Jeu de dés stratégique - Atteignez exactement 10 000 points !</p>
-        </div>
+<canvas id="c" aria-label="Table de jeu en 3D : maintiens le clic pour secouer le gobelet, relâche pour lancer, touche un dé pour le garder"></canvas>
+<div class="vig"></div>
+<div id="labels"></div>
+<div id="toasts" aria-live="assertive"></div>
 
-        <div class="main-content">
-            <div class="game-area">
-                <!-- Section de connexion -->
-                <div id="join-section" class="join-section">
-                    <h2>Rejoindre la partie</h2>
-                    <input type="text" id="player-name" placeholder="Votre nom" maxlength="20">
-                    <button class="btn btn-success" onclick="joinGame()">Rejoindre</button>
-                </div>
-
-                <!-- Règles du jeu -->
-                <div class="rules-section">
-                    <h3>📜 Règles du jeu</h3>
-                    <div class="rules-grid">
-                        <div class="rule-item">
-                            <div class="rule-title">🎯 Objectif</div>
-                            <div class="rule-description">Atteindre exactement 10 000 points</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-title">🎲 Dés</div>
-                            <div class="rule-description">5 dés à 6 faces</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-title">🔓 Ouverture</div>
-                            <div class="rule-description">500 points minimum pour commencer</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-title">❌ Croix</div>
-                            <div class="rule-description">3 croix = -1000 points</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-title">🎮 Points</div>
-                            <div class="rule-description">1=100pts, 5=50pts, Brelans, Carrés...</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-title">🏠 Main pleine</div>
-                            <div class="rule-description">Tous les dés marquent = relance obligatoire</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Contrôles de l'hôte -->
-                <div id="host-controls" class="host-controls hidden">
-                    <h3>🏠 Paramètres de la partie</h3>
-                    
-                    <div class="settings-group">
-                        <label for="target-score">Score à atteindre :</label>
-                        <select id="target-score">
-                            <option value="5000">5 000 points (rapide)</option>
-                            <option value="10000" selected>10 000 points (classique)</option>
-                            <option value="15000">15 000 points (long)</option>
-                            <option value="20000">20 000 points (marathon)</option>
-                        </select>
-                    </div>
-
-                    <div class="settings-group">
-                        <label for="opening-score">Score d'ouverture :</label>
-                        <select id="opening-score">
-                            <option value="300">300 points</option>
-                            <option value="500" selected>500 points</option>
-                            <option value="750">750 points</option>
-                        </select>
-                    </div>
-
-                    <div class="settings-group">
-                        <label for="turn-time">Temps par tour (secondes) :</label>
-                        <select id="turn-time">
-                            <option value="30">30 secondes</option>
-                            <option value="60" selected>60 secondes</option>
-                            <option value="90">90 secondes</option>
-                            <option value="120">2 minutes</option>
-                        </select>
-                    </div>
-
-                    <button class="btn btn-success" onclick="startGame()">Démarrer la partie</button>
-                </div>
-
-                <!-- Joueur actuel -->
-                <div id="current-player" class="current-player hidden">
-                    <h3 id="current-player-name">Tour de...</h3>
-                    <div id="timer" class="timer">60</div>
-                </div>
-
-                <!-- Plateau de jeu -->
-                <div id="game-board" class="game-board hidden">
-                    <div class="score-display">
-                        <div class="score-label">Score du tour</div>
-                        <div id="turn-score" class="score-value turn-score">0</div>
-                    </div>
-
-                    <div id="dice-container" class="dice-container">
-                        <!-- Les dés seront générés dynamiquement -->
-                    </div>
-
-                    <div id="score-breakdown" class="score-breakdown hidden">
-                        <strong>Détail :</strong> <span id="breakdown-text"></span>
-                    </div>
-
-                    <div id="actions" class="actions">
-                        <button id="roll-btn" class="btn" onclick="rollDice()">🎲 Lancer les dés</button>
-                        <button id="continue-btn" class="btn hidden" onclick="continueTurn()">▶️ Continuer</button>
-                        <button id="stop-btn" class="btn btn-success hidden" onclick="stopTurn()">💰 Prendre les points</button>
-                    </div>
-
-                    <div id="game-message" class="status hidden"></div>
-                </div>
-
-                <!-- Résultats finaux -->
-                <div id="final-results" class="final-results hidden">
-                    <h2>🏆 Partie terminée !</h2>
-                    <div id="winner-display" class="winner-display">
-                        <div id="winner-name" class="winner-name"></div>
-                        <div id="winner-score" class="winner-score"></div>
-                    </div>
-                    <button class="btn btn-success" onclick="location.reload()">Nouvelle partie</button>
-                </div>
-
-                <!-- Messages de statut -->
-                <div id="status-message"></div>
-            </div>
-
-            <div class="sidebar">
-                <!-- Section des joueurs -->
-                <div class="players-section">
-                    <h3>👥 Joueurs</h3>
-                    <div id="players-list"></div>
-                </div>
-
-                <!-- Section de chat -->
-                <div class="chat-section">
-                    <h3>💬 Chat</h3>
-                    <div id="chat-messages" class="chat-messages"></div>
-                    <div class="chat-input">
-                        <input type="text" id="chat-input" placeholder="Tapez votre message..." maxlength="200">
-                        <button class="btn" onclick="sendMessage()">Envoyer</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="hud">
+  <div class="top">
+    <div class="brand">
+      <h1>Le 10 000</h1>
+      <p class="sub" id="sub">Dés en 3D, multijoueur</p>
+      <nav>
+        <a class="pillbtn" href="/">← Accueil</a>
+        <button class="pillbtn" id="rulesBtn" type="button">Règles</button>
+      </nav>
+      <p class="keys"><kbd>Espace</kbd> lancer · <kbd>Entrée</kbd> encaisser · <kbd>M</kbd> son</p>
     </div>
+    <section class="card board" aria-label="Scores">
+      <div class="bh"><span>Objectif</span><b id="target">10 000</b></div>
+      <div id="rows"></div>
+      <div class="feed" id="feed" aria-live="polite"></div>
+    </section>
+  </div>
+  <div></div>
+  <div class="bottom">
+    <div class="hint off" id="hint"><span id="hintTxt"></span><span class="meter" aria-hidden="true"><i id="meterFill"></i></span></div>
+    <div class="card panel" id="panel">
+      <div class="who">
+        <div class="timer hidden" id="timer"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" id="timerArc" cx="22" cy="22" r="19" stroke-dasharray="119.4" stroke-dashoffset="0"/></svg><span id="timerTxt"></span></div>
+        <i class="sw" id="whoSw"></i>
+        <div><b id="whoName">En attente</b><small id="whoSub">de joueurs</small></div>
+      </div>
+      <div class="tscore" id="tscore"><small>Tour</small><b id="turnScore">0</b></div>
+      <div class="groups" id="groups"></div>
+      <div class="selinfo hidden" id="selinfo"></div>
+      <div class="acts">
+        <button class="btn gold" id="bankBtn" type="button" disabled>Encaisser</button>
+        <button class="btn coral" id="rollBtn" type="button" disabled>Lancer</button>
+        <button class="icon" id="chatBtn" type="button" aria-label="Discussion" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="badge hidden" id="unread">0</span></button>
+        <button class="icon" id="mute" type="button" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 6.5c3 3 3 8 0 11"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <script>
-        let socket;
-        let isHost = false;
-        let gameActive = false;
-        let isMyTurn = false;
-        let timerInterval = null;
+<aside class="card chat closed hidden" id="chat" aria-label="Discussion">
+  <header><span>Discussion</span><button class="pillbtn" id="chatClose" type="button">Fermer</button></header>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <form id="chatForm"><input id="chatInput" maxlength="200" placeholder="Écrire un message…" autocomplete="off" aria-label="Message"><button class="btn ghost" type="submit">Envoyer</button></form>
+</aside>
 
-        // Initialisation
-        document.addEventListener('DOMContentLoaded', function() {
-            document.getElementById('player-name').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') joinGame();
-            });
+<!-- arrivée à la table -->
+<div class="overlay hidden" id="joinView">
+  <form class="card" id="joinForm">
+    <h2>Une place à la table</h2>
+    <p id="joinIntro">Secouez le gobelet, gardez les dés qui marquent et atteignez l’objectif pile.</p>
+    <label class="field"><span>Votre nom</span><input id="nameInput" maxlength="20" autocomplete="nickname" required></label>
+    <div class="field"><span>Vos dés</span><div class="swatches" id="themePick" role="group" aria-label="Couleur de vos dés"></div></div>
+    <div class="row"><button class="btn coral" type="submit">S’asseoir</button><button class="btn ghost" type="button" id="watchBtn">Regarder</button></div>
+    <div class="err" id="joinErr" role="alert"></div>
+  </form>
+</div>
 
-            document.getElementById('chat-input').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') sendMessage();
-            });
-        });
+<!-- salon -->
+<div class="overlay hidden" id="lobbyView">
+  <div class="card">
+    <h2>Le salon</h2>
+    <p id="lobbyIntro">En attendant les autres joueurs, la table est à vous.</p>
+    <div class="plist" id="lobbyPlayers"></div>
+    <div class="grid2">
+      <label class="field"><span>Objectif</span><select id="setTarget"><option value="5000">5 000</option><option value="10000">10 000</option><option value="15000">15 000</option><option value="20000">20 000</option></select></label>
+      <label class="field"><span>Ouverture</span><select id="setOpening"><option value="0">Aucune</option><option value="300">300</option><option value="500">500</option><option value="750">750</option><option value="1000">1 000</option></select></label>
+      <label class="field"><span>Temps de jeu</span><select id="setTime"><option value="30">30 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">2 min</option><option value="0">Illimité</option></select></label>
+    </div>
+    <div class="row">
+      <button class="btn coral" type="button" id="startBtn">Lancer la partie</button>
+      <button class="btn ghost" type="button" id="leaveBtn">Quitter la table</button>
+    </div>
+    <div class="err" id="lobbyErr" role="alert"></div>
+  </div>
+</div>
 
-        function joinGame() {
-            const playerName = document.getElementById('player-name').value.trim();
-            if (!playerName) {
-                showStatus('Veuillez entrer votre nom', 'error');
-                return;
-            }
+<!-- fin de partie -->
+<div class="overlay hidden" id="endView">
+  <div class="card" style="text-align:center">
+    <h2 id="endTitle">Victoire !</h2>
+    <div class="big" id="endScore"></div>
+    <div class="rank" id="ranking"></div>
+    <div class="row">
+      <button class="btn coral" type="button" id="againBtn">Rejouer</button>
+      <button class="btn ghost" type="button" id="toLobbyBtn">Retour au salon</button>
+    </div>
+    <p id="endWait" style="margin-top:12px">En attente de l’hôte…</p>
+  </div>
+</div>
 
-            socket = io();
-            socket.emit('join-le10000', playerName);
+<!-- règles -->
+<div class="overlay hidden" id="rulesView">
+  <div class="card rules">
+    <h2>Règles</h2>
+    <ul id="rulesList"></ul>
+    <table id="scoreTable"></table>
+    <div class="row"><button class="btn gold" type="button" id="rulesClose">Compris</button></div>
+  </div>
+</div>
 
-            // Événements socket
-            socket.on('le10000-host-status', function(isHostStatus) {
-                isHost = isHostStatus;
-                if (isHost) {
-                    document.getElementById('host-controls').classList.remove('hidden');
-                    showStatus('Vous êtes l\'hôte de la partie', 'success');
-                }
-            });
+<div class="banner hidden" id="banner" role="status"></div>
+<div id="loading">Préparation de la table…</div>
 
-            socket.on('le10000-game-state', function(gameState) {
-                updateGameState(gameState);
-            });
-
-            socket.on('le10000-player-joined', function(data) {
-                updatePlayersList(data.players);
-                showStatus(`${data.player.name} a rejoint la partie`, 'info');
-            });
-
-            socket.on('le10000-player-left', function(data) {
-                updatePlayersList(data.players);
-            });
-
-            socket.on('le10000-game-started', function(data) {
-                gameActive = true;
-                document.getElementById('host-controls').classList.add('hidden');
-                document.getElementById('current-player').classList.remove('hidden');
-                document.getElementById('game-board').classList.remove('hidden');
-                showStatus(data.message, 'success');
-                updateCurrentPlayer(data.currentPlayer, data.playerName);
-            });
-
-            socket.on('le10000-new-turn', function(data) {
-                updateCurrentPlayer(data.currentPlayer, data.playerName);
-                isMyTurn = data.currentPlayer === socket.id;
-                resetTurnDisplay();
-                startTimer(data.timeLimit);
-                
-                if (isMyTurn) {
-                    showGameMessage('C\'est votre tour ! Lancez les dés', 'info');
-                    document.getElementById('roll-btn').disabled = false;
-                } else {
-                    showGameMessage(`Au tour de ${data.playerName}`, 'info');
-                    document.getElementById('roll-btn').disabled = true;
-                }
-            });
-
-            socket.on('le10000-dice-rolled', function(data) {
-                displayDiceResults(data);
-                updateTurnScore(data.turnScore || 0);
-                
-                if (data.scoreResult && data.scoreResult.description) {
-                    showScoreBreakdown(data.scoreResult.description);
-                }
-                
-                if (data.mustReroll) {
-                    showGameMessage(data.message || 'Vous devez relancer les dés', 'info');
-                    document.getElementById('continue-btn').classList.remove('hidden');
-                    document.getElementById('stop-btn').classList.add('hidden');
-                } else if (data.canStop) {
-                    document.getElementById('continue-btn').classList.toggle('hidden', !data.canContinue);
-                    document.getElementById('stop-btn').classList.remove('hidden');
-                } else if (data.endTurn) {
-                    showGameMessage(data.message, 'error');
-                    setTimeout(() => {
-                        resetActions();
-                    }, 2000);
-                }
-                
-                document.getElementById('roll-btn').classList.add('hidden');
-            });
-
-            socket.on('le10000-turn-continued', function(data) {
-                document.getElementById('roll-btn').classList.remove('hidden');
-                document.getElementById('continue-btn').classList.add('hidden');
-                showGameMessage(`${data.availableDice} dés restants`, 'info');
-            });
-
-            socket.on('le10000-turn-ended', function(data) {
-                updatePlayersList(data.players);
-                if (data.scoreAdded > 0) {
-                    showGameMessage(`${getPlayerName(data.playerId)} a marqué ${data.scoreAdded} points !`, 'success');
-                } else {
-                    showGameMessage(`${getPlayerName(data.playerId)} n'a marqué aucun point`, 'error');
-                }
-                resetActions();
-            });
-
-            socket.on('le10000-bust', function(data) {
-                showGameMessage(`${data.playerName} a dépassé ${data.targetScore} points ! Aucun point marqué`, 'error');
-            });
-
-            socket.on('le10000-cross-penalty', function(data) {
-                showGameMessage(`${data.playerName} a reçu 3 croix ! Pénalité de ${data.penalty} points`, 'error');
-            });
-
-            socket.on('le10000-game-ended', function(data) {
-                gameActive = false;
-                showFinalResults(data);
-            });
-
-            socket.on('le10000-player-disconnected', function(data) {
-                updatePlayersList(data.players);
-                if (data.newCurrentPlayer) {
-                    updateCurrentPlayer(data.newCurrentPlayer, getPlayerName(data.newCurrentPlayer));
-                }
-            });
-
-            socket.on('chat-message', function(data) {
-                if (data.game === 'le10000' || !data.game) {
-                    addChatMessage(data);
-                }
-            });
-
-            socket.on('error', function(message) {
-                showStatus(message, 'error');
-            });
-
-            document.getElementById('join-section').classList.add('hidden');
-        }
-
-        function startGame() {
-            if (!isHost) return;
-
-            const settings = {
-                targetScore: parseInt(document.getElementById('target-score').value),
-                openingScore: parseInt(document.getElementById('opening-score').value),
-                turnTimeLimit: parseInt(document.getElementById('turn-time').value)
-            };
-
-            socket.emit('start-le10000', settings);
-        }
-
-        function rollDice() {
-            if (!isMyTurn) return;
-            socket.emit('le10000-roll-dice');
-        }
-
-        function continueTurn() {
-            if (!isMyTurn) return;
-            socket.emit('le10000-continue-turn');
-        }
-
-        function stopTurn() {
-            if (!isMyTurn) return;
-            socket.emit('le10000-end-turn');
-        }
-
-        function sendMessage() {
-            const message = document.getElementById('chat-input').value.trim();
-            if (!message) return;
-
-            socket.emit('chat-message', { message, game: 'le10000' });
-            document.getElementById('chat-input').value = '';
-        }
-
-        function updateGameState(gameState) {
-            gameActive = gameState.isGameActive;
-            updatePlayersList(gameState.players);
-            
-            if (gameState.currentPlayer) {
-                updateCurrentPlayer(gameState.currentPlayer, getPlayerName(gameState.currentPlayer));
-                isMyTurn = gameState.currentPlayer === socket.id;
-            }
-        }
-
-        function updatePlayersList(players) {
-            const playersList = document.getElementById('players-list');
-            playersList.innerHTML = '';
-
-            Object.values(players).forEach(player => {
-                const playerDiv = document.createElement('div');
-                playerDiv.className = `player ${player.id === socket.id ? 'host' : ''} ${isMyTurn && player.id === socket.id ? 'current' : ''}`;
-                
-                const crosses = Array(player.crosses).fill('').map(() => '<div class="cross">✕</div>').join('');
-                const statusText = player.hasOpened ? 'Ouvert' : 'Non ouvert';
-                
-                playerDiv.innerHTML = `
-                    <div class="player-info">
-                        <div class="player-name">${player.name} ${player.id === socket.id ? '(Vous)' : ''}</div>
-                        <div class="player-status">${statusText}</div>
-                        <div class="crosses">${crosses}</div>
-                    </div>
-                    <div class="player-score">${player.score}</div>
-                `;
-                playersList.appendChild(playerDiv);
-            });
-        }
-
-        function updateCurrentPlayer(playerId, playerName) {
-            document.getElementById('current-player-name').textContent = `Tour de ${playerName}`;
-            
-            // Mettre à jour la classe current dans la liste
-            document.querySelectorAll('.player').forEach(p => p.classList.remove('current'));
-            const currentPlayerDiv = Array.from(document.querySelectorAll('.player')).find(p => 
-                p.querySelector('.player-name').textContent.includes(playerName)
-            );
-            if (currentPlayerDiv) {
-                currentPlayerDiv.classList.add('current');
-            }
-        }
-
-        function startTimer(seconds) {
-            if (timerInterval) clearInterval(timerInterval);
-            
-            let timeLeft = seconds;
-            const timerDiv = document.getElementById('timer');
-            
-            timerInterval = setInterval(() => {
-                timerDiv.textContent = timeLeft;
-                
-                if (timeLeft <= 10) {
-                    timerDiv.classList.add('warning');
-                } else {
-                    timerDiv.classList.remove('warning');
-                }
-                
-                if (timeLeft <= 0) {
-                    clearInterval(timerInterval);
-                }
-                
-                timeLeft--;
-            }, 1000);
-        }
-
-        function displayDiceResults(data) {
-            const container = document.getElementById('dice-container');
-            container.innerHTML = '';
-            
-            data.diceResults.forEach((value, index) => {
-                const dice = document.createElement('div');
-                dice.className = 'dice rolling';
-                dice.setAttribute('data-value', value);
-                
-                setTimeout(() => {
-                    dice.classList.remove('rolling');
-                    if (data.scoreResult && data.scoreResult.scoringDice.includes(value)) {
-                        dice.classList.add('scoring');
-                    }
-                }, 1000);
-                
-                dice.innerHTML = '<div class="dice-value"></div>';
-                container.appendChild(dice);
-            });
-        }
-
-        function updateTurnScore(score) {
-            document.getElementById('turn-score').textContent = score;
-        }
-
-        function showScoreBreakdown(description) {
-            const breakdown = document.getElementById('score-breakdown');
-            document.getElementById('breakdown-text').textContent = description;
-            breakdown.classList.remove('hidden');
-        }
-
-        function resetTurnDisplay() {
-            document.getElementById('dice-container').innerHTML = '';
-            document.getElementById('turn-score').textContent = '0';
-            document.getElementById('score-breakdown').classList.add('hidden');
-            resetActions();
-        }
-
-        function resetActions() {
-            document.getElementById('roll-btn').classList.remove('hidden');
-            document.getElementById('continue-btn').classList.add('hidden');
-            document.getElementById('stop-btn').classList.add('hidden');
-            document.getElementById('roll-btn').disabled = !isMyTurn;
-        }
-
-        function showGameMessage(message, type) {
-            const messageDiv = document.getElementById('game-message');
-            messageDiv.textContent = message;
-            messageDiv.className = `status ${type}`;
-            messageDiv.classList.remove('hidden');
-            
-            setTimeout(() => {
-                messageDiv.classList.add('hidden');
-            }, 3000);
-        }
-
-        function showFinalResults(data) {
-            document.getElementById('final-results').classList.remove('hidden');
-            document.getElementById('game-board').classList.add('hidden');
-            document.getElementById('current-player').classList.add('hidden');
-            
-            document.getElementById('winner-name').textContent = `🏆 ${data.winner.name}`;
-            document.getElementById('winner-score').textContent = `${data.winner.score} points`;
-        }
-
-        function getPlayerName(playerId) {
-            // Cette fonction devrait retourner le nom du joueur basé sur son ID
-            // Pour simplifier, on retourne "Joueur" si on ne trouve pas
-            return 'Joueur';
-        }
-
-        function addChatMessage(data) {
-            const chatMessages = document.getElementById('chat-messages');
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'chat-message';
-            messageDiv.innerHTML = `
-                <strong>${data.playerName}</strong> <span style="color: #666; font-size: 10px;">${data.timestamp}</span><br>
-                ${data.message}
-            `;
-            chatMessages.appendChild(messageDiv);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        function showStatus(message, type) {
-            const statusDiv = document.getElementById('status-message');
-            statusDiv.className = `status ${type}`;
-            statusDiv.textContent = message;
-            statusDiv.classList.remove('hidden');
-
-            setTimeout(() => {
-                statusDiv.classList.add('hidden');
-            }, 5000);
-        }
-    </script>
+<script type="importmap">
+{"imports":{
+  "three":"/vendor/three/build/three.module.js",
+  "three/addons/":"/vendor/three/addons/",
+  "cannon-es":"/vendor/cannon-es/cannon-es.js"
+}}
+</script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/le10000/rules.js"></script>
+<script>
+setTimeout(function () { if (!window.__ready) document.getElementById('loading').textContent = 'La 3D n’a pas pu se charger. Rechargez la page.'; }, 15000);
+</script>
+<script type="module" src="/le10000/app.js"></script>
 </body>
 </html>
