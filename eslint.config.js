@@ -13,11 +13,21 @@ const shared = {
 module.exports = [
   {
     // Nouveau code client (design system, accueil, Codenames) : modules ES navigateur.
-    files: ['public/assets/**/*.js', 'public/codenames/**/*.{js,mjs}', 'public/home/**/*.js'],
+    files: ['public/assets/**/*.js', 'public/codenames/**/*.{js,mjs}', 'public/home/**/*.js', 'public/le10000/app.js', 'public/le10000/scene.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
       globals: { ...globals.browser, io: 'readonly' }
+    },
+    rules: shared
+  },
+  {
+    // Règles du 10 000 : script classique partagé par le navigateur et Node.
+    files: ['public/le10000/rules.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'script',
+      globals: { ...globals.browser, ...globals.node }
     },
     rules: shared
   },

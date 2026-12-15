@@ -206,6 +206,26 @@ La liste de mots et sa licence (Lexique 3.83, CC BY-SA 4.0) sont décrites dans
 
 ---
 
+# 🎲 Le 10 000 (dés en 3D)
+
+Jeu disponible sur `/le10000`, repris du lanceur de dés « Le gobelet » (three.js + cannon-es,
+servis depuis `node_modules` sous `/vendor/`, sans CDN). Namespace Socket.IO `/le10000`.
+
+| Fichier | Rôle |
+| --- | --- |
+| `public/le10000/rules.js` | Barème et validation des dés gardés, partagés par le serveur et le navigateur |
+| `server/le10000/table.js` | Partie et tours (pur, testé) : le serveur tire les valeurs des dés |
+| `server/le10000/index.js` | Branchement Socket.IO, jeton par onglet (reconnexion), relais du gobelet et des lancers |
+| `public/le10000/scene.js` | Table 3D : gobelet, physique, enregistrement et relecture des lancers, réserve sur le rebord |
+| `public/le10000/app.js` | Interface : salon, scores, sélection des dés, encaisser, discussion |
+
+Un lancer : le joueur prend le gobelet (`grab`, le serveur tire les valeurs et ne les envoie qu'à lui),
+le secoue (sa position est relayée à la table), puis le lâche. Son navigateur simule le lancer jusqu'à
+l'arrêt, réoriente chaque dé (une des 24 rotations du cube) pour que la face du dessus montre la valeur
+du serveur, et envoie l'enregistrement (`throw`) que tous les autres rejouent à l'identique.
+
+---
+
 # 🎨 Design system (accueil et Codenames)
 
 Thème sombre éditorial : accent doré, titres en Instrument Serif, interface en Inter.
