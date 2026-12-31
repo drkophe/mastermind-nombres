@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perdus ! — Jeux Multijoueurs</title>
+  <meta name="theme-color" content="#0B0B0D">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/ds/tokens.css">
+  <link rel="stylesheet" href="/assets/ds/components.css">
+  <link rel="stylesheet" href="/perdus/perdus.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script type="module" src="/perdus/app.js"></script>
+</head>
+<body class="ds">
+  <div id="page" class="ds-container">
+    <header class="ds-header">
+      <div class="ds-header__start">
+        <a class="ds-back" href="/">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 7H2M6 3L2 7l4 4"></path></svg>Tous les jeux
+        </a>
+        <h1 class="ds-title">Perdus !</h1>
+      </div>
+      <div class="ds-header__end" id="header-extra"></div>
+    </header>
+    <main id="view" class="pd-view"><noscript><p>Ce jeu nécessite JavaScript.</p></noscript></main>
+  </div>
+
+  <!-- Scène de jeu : les objets Google (rue et carte) sont créés une seule fois et réutilisés. -->
+  <div id="stage" class="pd-stage" hidden>
+    <div id="pano" class="pd-pano" aria-label="Vue de la rue"></div>
+    <div id="hud" class="pd-hud"></div>
+    <div id="tools" class="pd-tools"></div>
+    <section id="mapbox" class="pd-mapbox" aria-label="Carte du monde">
+      <div id="map" class="pd-map"></div>
+      <div id="map-actions" class="pd-map-actions"></div>
+    </section>
+    <aside id="result" class="pd-result" hidden></aside>
+    <div id="veil" class="pd-veil" role="status" hidden></div>
+  </div>
+  <div id="conn" class="ds-banner ds-banner--warn pd-conn" role="alert" hidden>Connexion perdue, reconnexion en cours…</div>
+</body>
+</html>

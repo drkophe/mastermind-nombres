@@ -7,7 +7,7 @@ const path = require('path');
 const { GAMES } = require('../data/games');
 const { renderHome, escapeHtml } = require('../server/home');
 
-const ctx = { mastermindMaxAttempts: 10, quizQuestions: 100, quizLevels: 3, penduCategories: 5, onePieceCharacters: 44, loupRoles: 5, le10000Target: 10000 };
+const ctx = { mastermindMaxAttempts: 10, quizQuestions: 100, quizLevels: 3, penduCategories: 5, onePieceCharacters: 44, loupRoles: 5, le10000Target: 10000, perdusCountries: 105 };
 
 test('registre : chaque jeu a une route unique et une page existante', () => {
   const routes = new Set();
@@ -26,7 +26,7 @@ test('accueil : une carte par jeu, liens réels, nombre de jeux réel, sans gaba
   assert.equal((html.match(/class="ds-game-card"/g) || []).length, GAMES.length);
   for (const game of GAMES) assert.ok(html.includes(`href="${game.route}"`));
   assert.ok(!html.includes('{{'), 'marqueur de gabarit non remplacé');
-  assert.ok(html.includes('Sept jeux'));
+  assert.ok(html.includes('Huit jeux'));
   assert.ok(!/Scores persistants/.test(html), 'affirmation fausse : les scores ne sont pas persistants');
 });
 

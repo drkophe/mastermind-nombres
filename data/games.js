@@ -102,6 +102,19 @@ const GAMES = [
       ['circle', { cx: 11, cy: 21, r: 1.2 }],
       ['circle', { cx: 21, cy: 21, r: 1.2 }]
     ]
+  },
+  {
+    id: 'perdus',
+    route: '/perdus',
+    file: 'perdus.html',
+    title: 'Perdus !',
+    description: 'Vous voilà quelque part dans le monde. Marchez, observez, et posez votre repère avant vos amis.',
+    facts: (ctx) => [`${ctx.perdusCountries} pays et territoires`, 'points ou survie'],
+    icon: [
+      ['path', { d: 'M16 28s8.5-8 8.5-14.5a8.5 8.5 0 0 0-17 0C7.5 20 16 28 16 28z' }],
+      ['path', { d: 'M13.6 11.6a2.5 2.5 0 1 1 3.6 2.6c-.8.4-1.2.9-1.2 1.8' }],
+      ['path', { d: 'M16 18.6v.1' }]
+    ]
   }
 ];
 

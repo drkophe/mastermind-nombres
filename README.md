@@ -226,6 +226,51 @@ du serveur, et envoie l'enregistrement (`throw`) que tous les autres rejouent à
 
 ---
 
+# 🧭 Perdus ! (devinette de lieux)
+
+Jeu original disponible sur `/perdus` : tout le monde arrive dans la même rue, s'y promène, puis pose un repère
+sur la carte. Salons privés par code ou lien, partie aux points ou survie, équipes, déplacement libre, sur place ou image fixe.
+
+## Mise en service (une seule fois)
+
+Le jeu utilise Google Street View et reste fermé tant que ses deux clés manquent.
+
+1. Sur [console.cloud.google.com](https://console.cloud.google.com), créer un projet et y associer un compte de facturation.
+2. Activer **Maps JavaScript API** et **Street View Static API**.
+3. Créer deux clés (« API et services » → « Identifiants ») :
+
+| Variable | Restriction d'API | Restriction d'application |
+| --- | --- | --- |
+| `GOOGLE_MAPS_BROWSER_KEY` | Maps JavaScript API | Sites web : `https://votre-site.onrender.com/*` |
+| `GOOGLE_MAPS_SERVER_KEY` | Street View Static API | Aucune (elle ne quitte jamais le serveur) |
+
+4. **Poser le plafond** : dans les quotas de Maps JavaScript API, limiter les chargements de panoramas Street View
+   à **150 par jour** et les chargements de carte à **300 par jour**. Une alerte de budget, elle, ne bloque rien.
+5. Ajouter les deux variables dans Render (« Environment »), puis redéployer. Ne jamais les écrire dans le dépôt.
+
+Variables facultatives : `PERDUS_MONTHLY_LIMIT` (4500 par défaut) et `PERDUS_DATA_DIR` (dossier de l'historique, `.data/` par défaut).
+
+**Hébergement gratuit** : le disque est effacé à chaque redémarrage, donc l'historique des lieux et le compteur du jeu
+repartent de zéro. Le plafond posé chez Google est alors la vraie protection. Un disque persistant désigné par
+`PERDUS_DATA_DIR` règle les deux points.
+
+## Code
+
+| Fichier | Rôle |
+| --- | --- |
+| `server/perdus/picker.js` | Tirage : région, pays, habitat, candidat le plus éloigné des lieux déjà vus, vérification chez Google |
+| `server/perdus/room.js` | Salon, manches, points, survie, équipes ; `view()` décide seul de ce que voit chaque joueur |
+| `server/perdus/geo.js` | Distances, pays d'un point, barème |
+| `server/perdus/store.js` | Historique et compteur mensuel (1 par page ouverte + 1 par joueur et par manche) |
+| `server/perdus/streetview.js` | Service de métadonnées Street View |
+| `public/perdus/` | Interface ; `gmaps.js` contient tout ce qui touche à Google |
+| `data/perdus/coverage.js` | Pays jouables et leur poids (ajouter un pays = une entrée, puis relancer `scripts/build-perdus-geo.js`) |
+
+Le panorama envoyé au navigateur ne contient pas la position, mais un joueur qui fouille les outils du navigateur
+ou clique sur le logo Google peut la retrouver : c'est un jeu entre amis.
+
+---
+
 # 🎨 Design system (accueil et Codenames)
 
 Thème sombre éditorial : accent doré, titres en Instrument Serif, interface en Inter.
