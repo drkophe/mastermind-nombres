@@ -1,7 +1,7 @@
 {
   "name": "jeux-multijoueurs",
   "version": "1.0.0",
-  "description": "Jeux multijoueurs temps réel : Mastermind, Quiz, Le 10000, Pendu, Loup-Garou, 4 Images 1 Mot, Codenames",
+  "description": "Jeux multijoueurs temps réel : Mastermind, Quiz, Le 10000, Pendu, Loup-Garou, 4 Images 1 Mot, Codenames, Perdus !",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

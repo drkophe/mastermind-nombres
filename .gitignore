@@ -4,3 +4,6 @@ npm-debug.log*
 
 # Données brutes Lexique (volumineuses, téléchargées localement pour build-wordlist)
 scripts/data/
+
+# Historique et compteur de « Perdus ! »
+.data/

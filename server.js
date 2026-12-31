@@ -5,6 +5,7 @@ const path = require('path');
 const { onePieceCharacters } = require('./data/onePieceCharacters');
 const { registerCodenames } = require('./server/codenames');
 const { registerLe10000 } = require('./server/le10000');
+const { registerPerdus } = require('./server/perdus');
 const { GAMES } = require('./data/games');
 const { renderHome } = require('./server/home');
 
@@ -3768,6 +3769,9 @@ const codenames = registerCodenames(io);
 // ==================== LE 10 000 (namespace /le10000, module séparé) ====================
 const le10000 = registerLe10000(io);
 
+// ==================== PERDUS ! (namespace /perdus, module séparé) ====================
+const perdus = registerPerdus(io);
+
 // ==================== ROUTES (générées depuis data/games.js) ====================
 // Données réelles affichées sur les cartes de l'accueil.
 const homeContext = {
@@ -3777,7 +3781,8 @@ const homeContext = {
   penduCategories: Object.keys(penduWords).length,
   onePieceCharacters: onePieceCharacters.length,
   loupRoles: Object.keys(ROLES).length,
-  le10000Target: le10000.targetScore()
+  le10000Target: le10000.targetScore(),
+  perdusCountries: perdus.countries
 };
 const homePage = renderHome(GAMES, homeContext);
 
@@ -3798,6 +3803,7 @@ function liveStats() {
     mastermind: { players: count(mastermindState) },
     quiz: { players: count(quizState) },
     le10000: le10000.liveStats(),
+    perdus: perdus.liveStats(),
     pendu: { players: count(penduState) },
     'loup-garou': { players: count(loupGarouState) },
     'quatre-images': { players: count(quatreImagesState) },
